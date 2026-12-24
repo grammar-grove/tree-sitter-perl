@@ -38,7 +38,7 @@ pins commits by SHA.
 | File                                                                              | License                                                                                              |
 | --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | `src/tsp_intuit_more.h`, a port of functions from Perl's `toke.c` and `regcomp.c` | [Artistic License 1.0 (Perl)](LICENSE-Artistic-1.0-Perl), the Artistic option of Perl's dual license |
-| `grammar.js`, where its rules and precedence list follow Perl's `perly.y` | [Artistic License 1.0 (Perl)](LICENSE-Artistic-1.0-Perl) |
+| `grammar.js`, where its rules and precedence list follow Perl's `perly.y`         | [Artistic License 1.0 (Perl)](LICENSE-Artistic-1.0-Perl)                                             |
 | `src/bsearch.h`, Copyright (c) 1990 Regents of the University of California       | [BSD 3-Clause](LICENSE-BSD-3-Clause)                                                                 |
 
 `src/scanner.c` includes both, so a compiled parser contains code under all three licenses:
