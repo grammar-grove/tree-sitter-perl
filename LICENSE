@@ -12,6 +12,11 @@ THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR I
 
 Files under other terms. The MIT License above does not cover them.
 
+grammar.js
+    The main rules and precedence list follow Perl's perly.y, as its comments
+    say. To the extent they derive from it, they are distributed under the
+    Artistic License option of Perl's terms. See LICENSE-Artistic-1.0-Perl.
+
 src/tsp_intuit_more.h
     A port of S_intuit_more() (toke.c) and S_regcurly() (regcomp.c) from Perl,
     Copyright (C) 1991 and later by Larry Wall and others. Perl is distributed
