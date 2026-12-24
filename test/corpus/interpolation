@@ -661,3 +661,15 @@ my $t = "$x->#"; # trailing
           (scalar
             (varname))))))
   (comment))
+
+================================================================================
+interpolation - sigil before Unicode whitespace stays literal
+================================================================================
+
+"a@　b";
+--------------------------------------------------------------------------------
+
+(source_file
+  (expression_statement
+    (interpolated_string_literal
+      (string_content))))

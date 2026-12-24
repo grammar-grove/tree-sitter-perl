@@ -34,8 +34,6 @@ static char *tsp_strchr(register const char *s, int c) {
 
 #define streq(a, b) (strcmp(a, b) == 0)
 
-#include <wctype.h>
-
 enum TokenType {
   /* non-ident tokens */
   TOKEN_APOSTROPHE,
@@ -833,6 +831,7 @@ void tree_sitter_perl_external_scanner_deserialize(void *payload, const char *bu
   } else {
     state->heredoc_count = 0;
     state->heredoc_state = HEREDOC_NONE;
+    state->prev_sent = SENT_NOTHING;
   }
 }
 
@@ -1037,7 +1036,7 @@ bool tree_sitter_perl_external_scanner_scan(void *payload, TSLexer *lexer,
   /* A sigil (or `->`) followed by whitespace or `#` stays literal: perl reads
    * on as string content, but the lexer would skip either as an extra (a `#`
    * as a comment that eats the rest of the line, "a@#b"). */
-  if (!is_ERROR && (iswspace(c) || c == '#') && valid_symbols[TOKEN_NO_INTERP_EXTRA_ZW]) {
+  if (!is_ERROR && (is_tsp_whitespace(c) || c == '#') && valid_symbols[TOKEN_NO_INTERP_EXTRA_ZW]) {
     TOKEN(TOKEN_NO_INTERP_EXTRA_ZW);
   }
   if (!is_ERROR && c == '\\' && valid_symbols[TOKEN_NO_INTERP_BACKSLASH_ZW]) {
