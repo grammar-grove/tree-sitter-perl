@@ -42,4 +42,4 @@ pins commits by SHA.
 | `src/bsearch.h`, Copyright (c) 1990 Regents of the University of California       | [BSD 3-Clause](LICENSE-BSD-3-Clause)                                                                 |
 
 `src/scanner.c` includes both, so a compiled parser contains code under all three licenses:
-`MIT AND BSD-3-Clause AND Artistic-1.0-Perl`.
+`MIT AND BSD-3-Clause AND Artistic-1.0-Perl`. See [NOTICE](NOTICE).

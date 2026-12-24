@@ -7,25 +7,3 @@ Permission is hereby granted, free of charge, to any person obtaining a copy of 
 The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
 THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
---------------------------------------------------------------------------------
-
-Files under other terms. The MIT License above does not cover them.
-
-grammar.js
-    The main rules and precedence list follow Perl's perly.y, as its comments
-    say. To the extent they derive from it, they are distributed under the
-    Artistic License option of Perl's terms. See LICENSE-Artistic-1.0-Perl.
-
-src/tsp_intuit_more.h
-    A port of S_intuit_more() (toke.c) and S_regcurly() (regcomp.c) from Perl,
-    Copyright (C) 1991 and later by Larry Wall and others. Perl is distributed
-    under the GNU General Public License or the Artistic License; this file is
-    distributed under the Artistic License option only. See
-    LICENSE-Artistic-1.0-Perl. It is compiled into the parser through
-    src/scanner.c.
-
-src/bsearch.h
-    Copyright (c) 1990 Regents of the University of California, BSD 3-Clause.
-    See LICENSE-BSD-3-Clause.
-
