@@ -1,10 +1,10 @@
 ================================================================================
 map - BLOCK form
 ================================================================================
-map { +"\L$_"  => 1 } @array;      # perl guesses BLOCK. right
-map { ; "\L$_" => 1 } @array;      # this also works
-map { ( "\L$_" => 1 ) } @array;    # as does this
-map { lc($_) => 1 } @array;        # and this.
+map { +"\U$_"  => 1 } @names;      # read as a block
+map { ; "\U$_" => 1 } @names;      # a leading semicolon
+map { ( "\U$_" => 1 ) } @names;    # a leading parenthesis
+map { uc($_) => 1 } @names;        # a function call
 --------------------------------------------------------------------------------
 
 (source_file
@@ -68,11 +68,11 @@ map { lc($_) => 1 } @array;        # and this.
 ================================================================================
 map - EXPR form
 ================================================================================
-map +( lc($_) => 1 ), @array;      # this is EXPR and works!
-map +{ lc($_) => 1 }, @array;      # EXPR, so needs comma at end
-map { "\L$_"   => 1 }, @array;     # perl guesses EXPR; SURPRISE!
-map { even_this   => $_ }, @array;     # perl guesses EXPR; slightly more SURPRISE!
-# thanks perldoc, for all the examples!
+map +( uc($_) => 1 ), @names;      # unary plus: an expression
+map +{ uc($_) => 1 }, @names;      # anonymous hash, then a comma
+map { "\U$_"   => 1 }, @names;     # read as a hash
+map { plain_key   => $_ }, @names;     # read as a hash too
+# the last two are hashes, not blocks
 --------------------------------------------------------------------------------
 
 (source_file

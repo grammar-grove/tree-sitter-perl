@@ -1,85 +1,17 @@
 name: CI
-
 on:
-  workflow_dispatch:
-  pull_request:
   push:
-    branches:
-      - master
-    paths:
-      - grammar.js
-      - src/**
-      - bindings/**
-      - queries/**
-      - test/**
-
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
 jobs:
-  # Cheap guard: a half-applied version bump must never reach a tag.
-  versions:
-    name: Manifest versions agree
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - run: script/bump-version --check   # core-only perl, no setup needed
-
-  test:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [macos-latest, ubuntu-latest, windows-latest]
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
-        with:
-          node-version: 20
-      - uses: tree-sitter/setup-action/cli@v2
-        with:
-          # Pinned deliberately. The action's default is `latest`, so CI would
-          # silently follow every CLI release -- and v0.27.0 changed error
-          # recovery, turning a green corpus red with no change on our side.
-          # Keep this in step with the tree-sitter-cli devDependency in
-          # package.json, and bump both together on purpose.
-          tree-sitter-ref: v0.26.9
-      - run: tree-sitter generate
-      - run: tree-sitter test
-      - name: C unit tests (scanner heuristics)
-        if: runner.os != 'Windows'
-        run: |
-          for t in test_intuit_more test_quote_closer; do
-            cc -std=c11 -Wall -Werror -I src test/c/$t.c -o tsp_ctest
-            ./tsp_ctest
-          done
-
-  # src/grammar.json and src/node-types.json are committed so downstream
-  # (nvim-treesitter) can generate from the first and diff the second to spot
-  # new or changed nodes. Both must match grammar.js.
-  generated:
-    name: Generated files are current
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: tree-sitter/setup-action/cli@v2
-        with:
-          tree-sitter-ref: v0.26.9   # same pin as the test job
-      - run: tree-sitter generate
-      - name: Fail if grammar.json or node-types.json is stale
-        run: |
-          git diff --exit-code -- src/grammar.json src/node-types.json || {
-            echo "::error::Run \`./tree-sitter generate\` and commit src/grammar.json and src/node-types.json."
-            exit 1
-          }
-
-  # The release builds a Wasm parser, and a Wasm parser links against a short
-  # allow-list of libc symbols. A scanner call outside it
-  # builds everywhere else and only fails at publish time, so build it here.
-  wasm:
-    name: Wasm build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v6
-      - uses: tree-sitter/setup-action/cli@v2
-        with:
-          tree-sitter-ref: v0.26.9   # same pin as the test job
-      - run: tree-sitter generate
-      - run: tree-sitter build --wasm
+  grammar:
+    uses: grammar-grove/.github/.github/workflows/grammar-ci.yml@main
+  release:
+    needs: grammar
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+    uses: grammar-grove/.github/.github/workflows/grammar-release.yml@main

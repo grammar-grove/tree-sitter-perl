@@ -6,19 +6,16 @@
       "camelcase": "Perl",
       "scope": "source.pm",
       "path": ".",
-      "file-types": [
-        "pm",
-        "pl",
-        "t"
-      ],
+      "file-types": ["pm", "pl", "t"],
       "highlights": "queries/highlights.scm",
       "injection-regex": "(perl|pl)",
-      "first-line-regex": "#!.*\\bperl\\b"
+      "first-line-regex": "#!.*\\bperl\\b",
+      "tags": "queries/tags.scm"
     }
   ],
   "metadata": {
-    "version": "2.1.4",
-    "license": "MIT",
+    "version": "2.1.5",
+    "license": "MIT AND BSD-3-Clause AND Artistic-1.0-Perl",
     "description": "A tree-sitter parser, for Perl!",
     "authors": [
       {
@@ -26,17 +23,7 @@
       }
     ],
     "links": {
-      "repository": "https://github.com/tree-sitter-perl/tree-sitter-perl"
+      "repository": "https://github.com/grammar-grove/tree-sitter-perl"
     }
-  },
-  "bindings": {
-    "c": true,
-    "go": true,
-    "java": false,
-    "node": true,
-    "python": true,
-    "rust": true,
-    "swift": true,
-    "zig": false
   }
 }

@@ -1,0 +1,18 @@
+tree-sitter-perl
+
+This product includes tree-sitter-perl by Avishai "Veesh" Goldman and contributors
+(https://github.com/tree-sitter-perl/tree-sitter-perl), licensed under the MIT License; see LICENSE.
+
+It includes code from two other projects, each under its own license:
+
+- src/tsp_intuit_more.h is a port of S_intuit_more() (toke.c) and S_regcurly() (regcomp.c) from Perl
+  (https://github.com/Perl/perl5), distributed under the Artistic License; see LICENSE-Artistic-1.0-Perl.
+- src/bsearch.h is the BSD bsearch(), Copyright (c) 1990 Regents of the University of California; see
+  LICENSE-BSD-3-Clause.
+
+Modifications were made to upstream's files at commit 5298c166808f680500070244d50df47c7d6144da:
+
+- src/scanner.c: whitespace is tested with the scanner's own table instead of the C library's iswspace(), which a
+  wasm32 build cannot link; deserializing an empty state also resets the previously sent token.
+- test/: example code in the map and grep cases was rewritten.
+- tree-sitter.json: metadata updated. The files under src/ are regenerated.

@@ -1,115 +1,44 @@
 # tree-sitter-perl
 
-A tree-sitter grammar for Perl. Maintained at https://github.com/tree-sitter-perl/tree-sitter-perl
+[![CI](https://github.com/grammar-grove/tree-sitter-perl/actions/workflows/ci.yml/badge.svg)](https://github.com/grammar-grove/tree-sitter-perl/actions/workflows/ci.yml)
 
-## Installation
+A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Perl, maintained by AI agents in
+[Grammar Grove](https://github.com/grammar-grove).
 
-### Package managers
+## Origin
 
-```bash
-# npm
-npm install tree-sitter-perl
+Forked from [tree-sitter-perl/tree-sitter-perl](https://github.com/tree-sitter-perl/tree-sitter-perl). Upstream changes are merged in by
+hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
 
-# cargo
-cargo add ts-parser-perl
+## Use
 
-# pip
-pip install tree-sitter-perl
+This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
+pins it by commit. Versions are GitHub tags and releases; it is not published to any package registry. To release, raise
+`metadata.version` in `tree-sitter.json`: CI tags it once the checks pass on `main`.
+
+## Develop
+
+Install [mise](https://mise.jdx.dev) and a C compiler, then:
+
+```sh
+mise install
+mise run test     # generate the parser and run the tests
+mise run verify   # the extra checks CI runs
+mise run lint
+mise run format
 ```
 
-### Neovim
+Change `grammar.js` and add a case under `test/corpus/` for every fix. Never rewrite published history: downstream
+pins commits by SHA.
 
-A version of this parser is part of the nvim-treesitter plugin.
+## License
 
-To use a version that has not yet made it into nvim-treesitter:
-```lua
-local parser_config = require "nvim-treesitter.parsers".get_parser_configs()
-parser_config.perl = {
-  install_info = {
-    url = 'https://github.com/tree-sitter-perl/tree-sitter-perl',
-    revision = 'release',
-    files = { "src/parser.c", "src/scanner.c" },
-  }
-}
-```
+[MIT](LICENSE), with the upstream authors' copyright retained, except for two files:
 
-Then `:TSInstall perl`. Copy the queries from the `queries` directory into
-`queries/perl` somewhere in your `runtimepath`.
+| File                                                                              | License                                                                                              |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `src/tsp_intuit_more.h`, a port of functions from Perl's `toke.c` and `regcomp.c` | [Artistic License 1.0 (Perl)](LICENSE-Artistic-1.0-Perl), the Artistic option of Perl's dual license |
+| `src/bsearch.h`, Copyright (c) 1990 Regents of the University of California       | [BSD 3-Clause](LICENSE-BSD-3-Clause)                                                                 |
 
-### Emacs
-
-As of Emacs 29.1, if you have the tree-sitter library installed:
-
-```emacs-lisp
-(setq treesit-language-source-alist
-  '((perl . ("https://github.com/tree-sitter-perl/tree-sitter-perl" "release"))))
-(treesit-install-language-grammar 'perl)
-```
-
-### From source
-
-Pre-built files are on the `release` branch. We don't store generated files on
-master because the 18MB `parser.c` makes branch switching painful.
-
-## Developing
-
-### Prerequisites
-
-Install the [tree-sitter CLI](https://tree-sitter.github.io/tree-sitter/creating-parsers#installation).
-Node.js v20+ is needed for `tree-sitter generate` (the grammar uses advanced
-regex features for unicode support).
-
-### Building
-
-```bash
-tree-sitter generate   # generates src/parser.c from grammar.js
-tree-sitter test       # runs the test corpus
-cargo test             # runs the Rust binding tests
-```
-
-If you aren't changing `grammar.js`, you can generate from the checked-in
-`src/grammar.json` with just the tree-sitter CLI (no Node needed):
-
-```bash
-tree-sitter generate src/grammar.json
-```
-
-`src/grammar.json` and `src/node-types.json` are committed so downstream users
-can generate the parser and diff the node schema. When you change
-`grammar.js`, regenerate and commit both; CI fails if either is stale.
-
-### Releasing
-
-Releases are cut by CI. Merging a version bump to `master` releases it.
-
-```bash
-script/schema-diff                 # what changed in the public node schema, and the bump it implies
-script/bump-version 2.0.5          # syncs the version across every manifest and package-lock.json
-```
-
-Then add a `## v2.0.5 — <date>` section to `CHANGELOG.md`, the release notes,
-and open a pull request with both. When it merges, `release.yml` sees a
-version with no tag, creates the `v2.0.5` tag and starts `publish.yml` on it,
-which publishes to npm, crates.io, PyPI and GitHub with that CHANGELOG
-section as the release body (`script/release-notes v2.0.5` previews it).
-
-`script/bump-version --check` verifies every manifest agrees; CI runs it on
-each pull request. `release.yml` adds `--release`, which also requires the
-CHANGELOG section, so a bump without notes is never tagged. Pushing a tag by
-hand still publishes it, through the same CHANGELOG section.
-
-### Tests
-
-Tests are in `test/corpus/`. Reference:
-https://tree-sitter.github.io/tree-sitter/creating-parsers#command-test
-
-### Contributing
-
-Pull requests welcome! The grammar is in `grammar.js`. For subtle points,
-please leave comments — the extra bytes go a long way.
-
-### Supporting scripts
-
-`unicode_ranges.pl` generates unicode ranges for the C and JS sides of the
-parser. Dependencies are in the `cpanfile`. Only needed if working on unicode
-identifiers.
+`src/scanner.c` includes both, so a compiled parser contains code under all three licenses:
+`MIT AND BSD-3-Clause AND Artistic-1.0-Perl`.

@@ -1,32 +1,32 @@
 # block form
-map { +"\L$_"  => 1 } @array;
+map { +"\U$_"  => 1 } @names;
 # <- function.builtin
-map { ; "\L$_" => 1 } @array;
+map { ; "\U$_" => 1 } @names;
 # <- function.builtin
-map { ( "\L$_" => 1 ) } @array;
+map { ( "\U$_" => 1 ) } @names;
 # <- function.builtin
-map { lc($_) => 1 } @array;
+map { uc($_) => 1 } @names;
 # <- function.builtin
 
-grep { ok($_) } @array;
+grep { ok($_) } @names;
 # <- function.builtin
 
 # expr form
-map +( lc($_) => 1 ), @array;
+map +( uc($_) => 1 ), @names;
 # <- function.builtin
-map +{ lc($_) => 1 }, @array;
+map +{ uc($_) => 1 }, @names;
 # <- function.builtin
-map { "\L$_"   => 1 }, @array;
-# <- function.builtin
-
-grep ok($_), @array;
+map { "\U$_"   => 1 }, @names;
 # <- function.builtin
 
-map { lc($_) => 1 } 1, 2, 3;
+grep ok($_), @names;
 # <- function.builtin
-map +(lc($_) => 1 ), 1, 2, 3;
+
+map { uc($_) => 1 } 1, 2, 3;
 # <- function.builtin
-map { lc($_) => 1 } (1, 2, 3);
+map +(uc($_) => 1 ), 1, 2, 3;
 # <- function.builtin
-map +(lc($_) => 1 ), (1, 2), 3;
+map { uc($_) => 1 } (1, 2, 3);
+# <- function.builtin
+map +(uc($_) => 1 ), (1, 2), 3;
 # <- function.builtin
