@@ -1570,6 +1570,11 @@ bool tree_sitter_perl_external_scanner_scan(void *payload, TSLexer *lexer,
      * Anything beyond the leading position is genuinely ambiguous again, so the
      * heuristic below applies as before. */
     bool leading = lexerstate_take_body_lead(state, c);
+    /* INTERP_OPEN_* is valid only after an interpolated variable. Without one
+     * (`qr{ \s{$n} }`) there is nothing to subscript, and the quote's own
+     * delimiter has to be counted whatever intuit_more says. */
+    bool nests = lexerstate_is_quote_opener(state, c) &&
+                 !valid_symbols[c == '[' ? TOKEN_INTERP_OPEN_BRACKET : TOKEN_INTERP_OPEN_BRACE];
     if (leading) {
       /* leave the opener for the content scanner below */
     } else {
@@ -1594,7 +1599,7 @@ bool tree_sitter_perl_external_scanner_scan(void *payload, TSLexer *lexer,
       ADVANCE_C;
     }
 
-    if (!tsp_intuit_more(buf, n)) {
+    if (nests || !tsp_intuit_more(buf, n)) {
       /* If this class/quantifier opener is also the quote's own delimiter
        * (`m{ \d{2} }`, `m[ [abc] ]`), it opens a nested level — bump the count
        * so the matching inner close doesn't terminate the quote early. The
@@ -2068,7 +2073,13 @@ heredoc_token_handling:
       DEBUG("checking if << is indeed a heredoc\n", 0);
       ADVANCE_C;
       MARK_END;
-      if (c == '\\' || c == '~' || isidfirst(c)) {
+      if (c == '\\' || c == '~') {
+        TOKEN(PERLY_HEREDOC);
+      }
+      if (isidfirst(c)) {
+        /* `1<<index($s, $c)` is a shift: no `(` can follow a heredoc's name */
+        while (isidcont(c)) ADVANCE_C;
+        if (c == '(') return false;
         TOKEN(PERLY_HEREDOC);
       }
       skip_whitespace(lexer);

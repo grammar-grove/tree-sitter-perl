@@ -1,0 +1,226 @@
+================================================================================
+Newer equality, logical-assignment and string bit operators
+================================================================================
+$c = $x !== $y; $d = $x neu $y;
+$l ^^= $r;
+$a = 22 &. 66; $a |.= "x"; $b = ~. $c ^. $d;
+--------------------------------------------------------------------------------
+
+(source_file
+  (expression_statement
+    (assignment_expression
+      (scalar
+        (varname))
+      (equality_expression
+        (scalar
+          (varname))
+        (scalar
+          (varname)))))
+  (expression_statement
+    (assignment_expression
+      (scalar
+        (varname))
+      (equality_expression
+        (scalar
+          (varname))
+        (scalar
+          (varname)))))
+  (expression_statement
+    (assignment_expression
+      (scalar
+        (varname))
+      (scalar
+        (varname))))
+  (expression_statement
+    (assignment_expression
+      (scalar
+        (varname))
+      (binary_expression
+        (number)
+        (number))))
+  (expression_statement
+    (assignment_expression
+      (scalar
+        (varname))
+      (interpolated_string_literal
+        (string_content))))
+  (expression_statement
+    (assignment_expression
+      (scalar
+        (varname))
+      (binary_expression
+        (unary_expression
+          (scalar
+            (varname)))
+        (scalar
+          (varname))))))
+
+================================================================================
+Typed, refaliased and lexical-reference loop variables
+================================================================================
+for my Actor::Player $p (@$l) { }
+for \my $t (\$a, \$b) { }
+foreach my (\@a) (["A"]) { }
+foreach my ($i, \@r) (@x) { }
+--------------------------------------------------------------------------------
+
+(source_file
+  (for_statement
+    (package)
+    (scalar
+      (varname))
+    (array
+      (varname
+        (scalar
+          (varname))))
+    (block))
+  (for_statement
+    (scalar
+      (varname))
+    (list_expression
+      (refgen_expression
+        (scalar
+          (varname)))
+      (refgen_expression
+        (scalar
+          (varname))))
+    (block))
+  (for_statement
+    (refalias_variable
+      (array
+        (varname)))
+    (anonymous_array_expression
+      (interpolated_string_literal
+        (string_content)))
+    (block))
+  (for_statement
+    (scalar
+      (varname))
+    (refalias_variable
+      (array
+        (varname)))
+    (array
+      (varname))
+    (block)))
+
+================================================================================
+A bare block takes a continue block
+================================================================================
+{ goto A; A: $ok = 1 } continue { }
+{ f() } continue;
+--------------------------------------------------------------------------------
+
+(source_file
+  (block_statement
+    (expression_statement
+      (goto_expression
+        (label)))
+    (statement_label
+      (identifier)
+      (expression_statement
+        (assignment_expression
+          (scalar
+            (varname))
+          (number))))
+    (block))
+  (block_statement
+    (expression_statement
+      (function_call_expression
+        (function))))
+  (expression_statement
+    (func0op_call_expression)))
+
+================================================================================
+field and defer as function names
+================================================================================
+field first => 42;
+defer($h{foo});
+field $x = 1;
+defer { f() }
+--------------------------------------------------------------------------------
+
+(source_file
+  (expression_statement
+    (ambiguous_function_call_expression
+      (function)
+      (list_expression
+        (autoquoted_bareword)
+        (number))))
+  (expression_statement
+    (function_call_expression
+      (function)
+      (hash_element_expression
+        (container_variable
+          (varname))
+        (autoquoted_bareword))))
+  (expression_statement
+    (assignment_expression
+      (variable_declaration
+        (scalar
+          (varname)))
+      (number)))
+  (defer_statement
+    (block
+      (expression_statement
+        (function_call_expression
+          (function))))))
+
+================================================================================
+Bare require and a fat comma in a declaration list
+================================================================================
+require;
+my($x => $e) = @from;
+--------------------------------------------------------------------------------
+
+(source_file
+  (expression_statement
+    (require_expression))
+  (expression_statement
+    (assignment_expression
+      (variable_declaration
+        (scalar
+          (varname))
+        (scalar
+          (varname)))
+      (array
+        (varname)))))
+
+================================================================================
+A shift by a call is not a heredoc
+================================================================================
+$x = 1 <<index($f);
+--------------------------------------------------------------------------------
+
+(source_file
+  (expression_statement
+    (assignment_expression
+      (scalar
+        (varname))
+      (binary_expression
+        (number)
+        (function_call_expression
+          (function)
+          (scalar
+            (varname)))))))
+
+================================================================================
+An interpolated quantifier after an escape in a brace-quoted pattern
+================================================================================
+my $s = qr{ ^ (\s{$n}) x\d{$n,} $ }x;
+--------------------------------------------------------------------------------
+
+(source_file
+  (expression_statement
+    (assignment_expression
+      (variable_declaration
+        (scalar
+          (varname)))
+      (quoted_regexp
+        (regexp_content
+          (escape_sequence)
+          (scalar
+            (varname))
+          (escape_sequence)
+          (scalar
+            (varname)))
+        (quoted_regexp_modifiers)))))

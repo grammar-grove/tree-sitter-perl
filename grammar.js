@@ -290,6 +290,8 @@ module.exports = grammar({
     [$.autoquoted_bareword],
     // these are all dynamic handling for continue BLOCK vs func0 b/c we don't get lookahead
     [$._loop_body],
+    // `{ } continue;` is a block and a statement until a `{` follows `continue`
+    [$.block, $._continued_block],
     // we need an extra lookahead so we can correctly hide the `->` in a non-interpolating case
     [$._interp_arrow, $._interpolation_fallbacks],
   ],
@@ -341,6 +343,7 @@ module.exports = grammar({
         $.for_statement,
         $.try_statement,
         alias($.block, $.block_statement),
+        alias($._continued_block, $.block_statement),
         seq($.expression_statement, $._semicolon),
         $.defer_statement,
         // a structural keyword on a new line: the scanner sends this first, and a
@@ -472,6 +475,9 @@ module.exports = grammar({
         field("block", alias($._body_block, $.block)),
         optional($._else),
       ),
+    // a bare block is a loop that runs once, so it takes a `continue` block too
+    _continued_block: ($) =>
+      seq($._PERLY_BRACE_OPEN, repeat($._fullstmt), "}", "continue", field("continue", alias($._body_block, $.block))),
     _loop_body: ($) =>
       seq(
         field("block", alias($._body_block, $.block)),
@@ -498,7 +504,9 @@ module.exports = grammar({
       choice(
         seq(optional(choice("my", "state", "our")), field("variable", $.scalar)),
         seq(optional(choice("my", "state", "our")), field("variable", $.refalias_variable)),
-        seq("my", paren_list_of(field("variables", $.scalar))),
+        seq("my", paren_list_of(field("variables", choice($.scalar, $.refalias_variable)))),
+        seq(choice("my", "state", "our"), field("type", $.package), field("variable", $.scalar)),
+        seq("\\", choice("my", "state", "our"), field("variable", $._declared_vars)),
       ),
     for_statement: ($) =>
       seq($._KW_FOR, optional($._for_initializer), "(", field("list", $._expr), endThen($, ")"), $._loop_body),
@@ -517,7 +525,7 @@ module.exports = grammar({
         optseq("finally", field("finally_block", alias($._body_block, $.block))),
       ),
 
-    defer_statement: ($) => seq("defer", field("block", alias($._body_block, $.block))),
+    defer_statement: ($) => prec(1, seq("defer", field("block", alias($._body_block, $.block)))),
 
     // perly.y calls this `sideff`
     expression_statement: ($) => choice($._expr, $._postfix_expressions, $.yadayada),
@@ -770,7 +778,10 @@ module.exports = grammar({
             token(prec(2, "&=")),
             "|=",
             "^=",
-            // TODO: Also &.= |.= ^.= when enabled
+            "&.=",
+            "|.=",
+            "^.=",
+            "^^=",
             "<<=",
             ">>=",
             token(prec(2, "&&=")),
@@ -793,8 +804,8 @@ module.exports = grammar({
         // logical-and operator wins instead of the leading `&` being eaten as
         // a sub-call sigil (which orphaned the trailing `& 1` into an ERROR).
         [prec.left, binop, token(prec(2, "&&")), TERMPREC.ANDAND], // _ANDAND
-        [prec.left, binop, choice("|", "^"), TERMPREC.BITOROP], // _BITORDOP
-        [prec.left, binop, "&", TERMPREC.BITANDOP], // _BITANDOP
+        [prec.left, binop, choice("|", "^", "|.", "^."), TERMPREC.BITOROP], // _BITORDOP
+        [prec.left, binop, choice("&", "&."), TERMPREC.BITANDOP], // _BITANDOP
         [prec.left, binop, choice("<<", ">>"), TERMPREC.SHIFTOP], // _SHIFTOP
         [prec.left, binop, choice("+", "-", "."), TERMPREC.ADDOP], // _ADDOP
         [prec.left, binop, choice("*", "/", "%", alias($._x_op, "x")), TERMPREC.MULOP], // _MULOP
@@ -816,7 +827,7 @@ module.exports = grammar({
     // perl.y calls this `termeqop`
     equality_expression: ($) =>
       choice(
-        prec.left(TERMPREC.CHEQOP, binop(choice("==", "!=", "eq", "===", "equ", "eqr", "ne"), $._term)), // _CHEQOP
+        prec.left(TERMPREC.CHEQOP, binop(choice("==", "!=", "eq", "===", "!==", "equ", "neu", "eqr", "ne"), $._term)), // _CHEQOP
         prec.right(TERMPREC.CHEQOP, binop.nonassoc($, choice("<=>", "cmp", "~~"), $._term)), // _NCEQOP
       ),
 
@@ -832,7 +843,7 @@ module.exports = grammar({
       choice(
         prec(TERMPREC.UMINUS, unop_pre("-", $._term)),
         prec(TERMPREC.UMINUS, unop_pre("+", $._term)),
-        prec(TERMPREC.UMINUS, unop_pre("~", $._term)), // TODO: also ~. when enabled
+        prec(TERMPREC.UMINUS, unop_pre(choice("~", "~."), $._term)),
         prec(TERMPREC.UMINUS, unop_pre("!", $._term)),
       ),
     // perly.y models this as `term: NOTOP listexpr`, so unlike `and`/`or`/`xor`
@@ -974,7 +985,7 @@ module.exports = grammar({
     _decl_variable_list_body: ($) =>
       seq(
         field("variables", $._decl_variable_list_element),
-        repeat(seq(",", optional(field("variables", $._decl_variable_list_element)))),
+        repeat(seq($._PERLY_COMMA, optional(field("variables", $._decl_variable_list_element)))),
       ),
 
     // `my (undef, $x)`: only the bare word, so that no expression can end
@@ -1014,7 +1025,8 @@ module.exports = grammar({
     amper_deref_expression: ($) => prec.left(TERMPREC.ARROW, seq($._term, "->", "&", "*")),
     glob_deref_expression: ($) => prec.left(TERMPREC.ARROW, seq($._term, "->", "*", "*")),
 
-    require_expression: ($) => prec.left(TERMPREC.REQUIRE, seq("require", $._term)),
+    // bare `require` takes `$_`
+    require_expression: ($) => prec.left(TERMPREC.REQUIRE, seq("require", optional($._term))),
     require_version_expression: ($) => prec.left(TERMPREC.REQUIRE, seq("require", field("version", $._version))),
 
     func0op_call_expression: ($) => seq(field("function", $._func0op), optseq("(", ")")),
@@ -1211,10 +1223,14 @@ module.exports = grammar({
     // keyword reduces to exactly one hidden rule (overlap = reduce/reduce
     // conflict). Use `choice($._listop_keyword, $._indirob_listop)` where you
     // want "any builtin list-op".
+    // `defer` and `field` are also names of user functions (Test2's `field name => ...`);
+    // the block and the declaration win where `{` or a variable follows.
     _listop_keyword: ($) =>
       choice(
         "accept",
         "atan2",
+        "defer",
+        "field",
         "bind",
         "binmode",
         "bless",

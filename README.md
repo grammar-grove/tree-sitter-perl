@@ -10,6 +10,19 @@ A [Tree-sitter](https://tree-sitter.github.io/tree-sitter/) grammar for Perl, ma
 Forked from [tree-sitter-perl/tree-sitter-perl](https://github.com/tree-sitter-perl/tree-sitter-perl). Upstream changes are merged in by
 hand; the [polyrepo](https://github.com/grammar-grove/polyrepo) records the last synced commit.
 
+## Limitations
+
+Perl can only be fully parsed by running it, so the grammar guesses in places.
+
+- A `/` after a bareword that is not a builtin list operator is division, as PPI reads it: `ok /x/` does not parse,
+  `ok(/x/)` and `ok $s =~ /x/` do.
+- `given`/`when`, removed from current perl, and keywords that modules define at compile time are not parsed.
+- The `'` package separator (`$main'x`, `Foo'bar`), removed in Perl 5.42, is not parsed.
+- `any` and `all` with a block inside their own parentheses (`any({ $_ } @list)`), indirect method calls with a list
+  (`new Class (...)` forms with a deref argument), `$#[0]`, `for CORE::my`, a sub named `method`, `try` without
+  `catch` followed by an operator or modifier, and `caller ++$i` do not parse.
+- Thousands of `<<name` or unclosed `qr{` in broken input take quadratic time: each one looks ahead for its end.
+
 ## Use
 
 This grammar is consumed by [tree-sitter-language-pack](https://github.com/xberg-io/tree-sitter-language-pack), which
