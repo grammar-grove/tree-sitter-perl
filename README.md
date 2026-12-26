@@ -18,9 +18,9 @@ Perl can only be fully parsed by running it, so the grammar guesses in places.
   `ok(/x/)` and `ok $s =~ /x/` do.
 - `given`/`when`, removed from current perl, and keywords that modules define at compile time are not parsed.
 - The `'` package separator (`$main'x`, `Foo'bar`), removed in Perl 5.42, is not parsed.
-- `any` and `all` with a block inside their own parentheses (`any({ $_ } @list)`), indirect method calls with a list
-  (`new Class (...)` forms with a deref argument), `$#[0]`, `for CORE::my`, a sub named `method`, `try` without
-  `catch` followed by an operator or modifier, and `caller ++$i` do not parse.
+- `any` and `all` with a block inside their own parentheses (`any({ $_ } @list)`), `$#[0]`, `for CORE::my`, a
+  parenthesized call of a sub named `method` (`method(1)`), `try` without `catch` followed by an operator or modifier,
+  and `caller ++$i` do not parse.
 - Thousands of `<<name` or unclosed `qr{` in broken input take quadratic time: each one looks ahead for its end.
 
 ## Use
